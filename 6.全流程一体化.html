@@ -659,6 +659,15 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     var COLS = s3dbDetectCols(data);
     var ipDb = {};
     function ensure(ip){ if(!ipDb[ip]) ipDb[ip] = {location:'', remark:'', note:'', direction:'', old_ip:'', dev:''}; return ipDb[ip]; }
+    /* 真实行优先（2026-11-27）：第一遍先登记「IP 列」里真实出现过的所有 IP。
+       备注里「改成 X」的映射只允许为「没有真实行」的 X 预建条目，绝不抢注已有真实行的 IP。 */
+    var realIpSet = {};
+    for(var rr0=COLS.headerRow+1; rr0<data.length; rr0++){
+      var rd0 = data[rr0]; if(!rd0 || !rd0.length) continue;
+      var iv0 = rd0[COLS.ip]; if(iv0===null || iv0===undefined || iv0==='') continue;
+      var ips0 = s3dbExtractIPs(iv0);
+      for(var kk0=0; kk0<ips0.length; kk0++){ var nk0 = normIP(ips0[kk0]); if(nk0) realIpSet[nk0] = 1; }
+    }
     var devStrictA = ['设备名称','设备名'], devStrictB = ['摄像头类型','设备类型','机型','型号','终端名称'];
     var devExclude = ['组织','路口','通道','网点','项目','所属','安装'];
     var devCol = -1, row, col;
@@ -711,13 +720,18 @@ https://github.com/nodeca/pako/blob/main/LICENSE
             if(extra && s3dbHasChinese(extra) && extra!=='改') entry.remark = 'IP已改(原IP: '+oldIp+') '+extra;
             else entry.remark = 'IP已改(原IP: '+oldIp+')';
           } else if(mTo){
-            var newIp = mTo[1]; var ne = ensure(normIP(newIp)||newIp);
-            if(location && !ne.location) ne.location = location;
-            if(direction && !ne.direction) ne.direction = direction;
-            if(devName && !ne.dev) ne.dev = devName;
-            if(noteText && !ne.note) ne.note = noteText;
-            if(!ne.old_ip) ne.old_ip = ip;
-            if(!ne.remark) ne.remark = 'IP已改(原IP: '+ip+')';
+            var newIp = mTo[1]; var nkNew = normIP(newIp)||newIp;
+            /* 真实行优先（2026-11-27）：目标 IP 在「IP 列」里已有自己的真实行时，
+               绝不从本行备注预建/覆盖它，避免维修表把别的设备数据填到这个 IP 上。 */
+            if(!realIpSet[nkNew]){
+              var ne = ensure(nkNew);
+              if(location && !ne.location) ne.location = location;
+              if(direction && !ne.direction) ne.direction = direction;
+              if(devName && !ne.dev) ne.dev = devName;
+              if(noteText && !ne.note) ne.note = noteText;
+              if(!ne.old_ip) ne.old_ip = ip;
+              if(!ne.remark) ne.remark = 'IP已改(原IP: '+ip+')';
+            }
             if(!entry.remark){
               var extra2 = remarkText.replace(/改[为回成]\d+\.\d+\.\d+\.\d+/g,'').replace(/Ip没有改[，,]?/gi,'').trim().replace(/^[，,。.\s]+|[，,。.\s]+$/g,'');
               if(extra2 && s3dbHasChinese(extra2) && extra2!=='改') entry.remark = 'IP已改(改为: '+newIp+') '+extra2;
