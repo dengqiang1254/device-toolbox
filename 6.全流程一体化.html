@@ -717,8 +717,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
           if(mFrom){
             var oldIp = mFrom[1]; entry.old_ip = oldIp;
             var extra = remarkText.replace(/由\d+\.\d+\.\d+\.\d+改[回]?/g,'').replace(/Ip没有改[，,]?/gi,'').trim().replace(/^[，,。.\s]+|[，,。.\s]+$/g,'');
-            if(extra && s3dbHasChinese(extra) && extra!=='改') entry.remark = 'IP已改(原IP: '+oldIp+') '+extra;
-            else entry.remark = 'IP已改(原IP: '+oldIp+')';
+            if(!entry.remark) entry.remark = remarkText; /* 2026-11-28 保留原文 */
           } else if(mTo){
             var newIp = mTo[1]; var nkNew = normIP(newIp)||newIp;
             /* 真实行优先（2026-11-27）：目标 IP 在「IP 列」里已有自己的真实行时，
@@ -730,16 +729,15 @@ https://github.com/nodeca/pako/blob/main/LICENSE
               if(devName && !ne.dev) ne.dev = devName;
               if(noteText && !ne.note) ne.note = noteText;
               if(!ne.old_ip) ne.old_ip = ip;
-              if(!ne.remark) ne.remark = 'IP已改(原IP: '+ip+')';
+              if(!ne.remark) ne.remark = remarkText; /* 2026-11-28 保留原文 */
             }
             if(!entry.remark){
               var extra2 = remarkText.replace(/改[为回成]\d+\.\d+\.\d+\.\d+/g,'').replace(/Ip没有改[，,]?/gi,'').trim().replace(/^[，,。.\s]+|[，,。.\s]+$/g,'');
-              if(extra2 && s3dbHasChinese(extra2) && extra2!=='改') entry.remark = 'IP已改(改为: '+newIp+') '+extra2;
-              else entry.remark = 'IP已改(改为: '+newIp+')';
+              if(!entry.remark) entry.remark = remarkText; /* 2026-11-28 保留原文 */
             }
           } else if(remarkText.indexOf('Ip没有改')!==-1 || remarkText.indexOf('IP没有改')!==-1){
             var extra3 = remarkText.replace(/Ip没有改[，,]?/gi,'').trim().replace(/^[，,。.\s]+|[，,。.\s]+$/g,'');
-            if(extra3 && s3dbHasChinese(extra3) && extra3!=='改' && !entry.remark) entry.remark = extra3;
+            if(!entry.remark) entry.remark = remarkText; /* 2026-11-28 保留原文 */
           } else { if(!entry.remark) entry.remark = remarkText; }
         } else { if(remarkText && !entry.remark){ if(remarkText!=='无' && s3dbHasChinese(remarkText)) entry.remark = remarkText; } }
       }

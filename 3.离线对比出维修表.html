@@ -515,11 +515,7 @@ function buildIPDatabase(workbook) {
           extra = extra.replace(/由\d+\.\d+\.\d+\.\d+改[回]?/g, "");
           extra = extra.replace(/Ip没有改[，,]?/gi, "");
           extra = extra.trim().replace(/^[，,。.\s]+|[，,。.\s]+$/g, "");
-          if (extra && hasChinese(extra) && extra !== "改") {
-            entry.remark = "IP已改(原IP: " + oldIp + ") " + extra;
-          } else {
-            entry.remark = "IP已改(原IP: " + oldIp + ")";
-          }
+          if (!entry.remark) entry.remark = remarkText; /* 2026-11-28 保留原文 */
         } else if (mTo) {
           const newIp = mTo[1];
           const newEntry = ensure(newIp);
@@ -528,23 +524,17 @@ function buildIPDatabase(workbook) {
           if (devName && !newEntry.dev) newEntry.dev = devName;
           if (noteText && !newEntry.note) newEntry.note = noteText;
           if (!newEntry.old_ip) newEntry.old_ip = ip;
-          if (!newEntry.remark) newEntry.remark = "IP已改(原IP: " + ip + ")";
+          if (!newEntry.remark) newEntry.remark = remarkText; /* 2026-11-28 保留原文 */
           if (!entry.remark) {
             let extra = remarkText;
             extra = extra.replace(/改[为回成]\d+\.\d+\.\d+\.\d+/g, "");
             extra = extra.replace(/Ip没有改[，,]?/gi, "");
             extra = extra.trim().replace(/^[，,。.\s]+|[，,。.\s]+$/g, "");
-            if (extra && hasChinese(extra) && extra !== "改") {
-              entry.remark = "IP已改(改为: " + newIp + ") " + extra;
-            } else {
-              entry.remark = "IP已改(改为: " + newIp + ")";
-            }
+            if (!entry.remark) entry.remark = remarkText; /* 2026-11-28 保留原文 */
           }
         } else if (remarkText.includes("Ip没有改") || remarkText.includes("IP没有改")) {
           let extra = remarkText.replace(/Ip没有改[，,]?/gi, "").trim().replace(/^[，,。.\s]+|[，,。.\s]+$/g, "");
-          if (extra && hasChinese(extra) && extra !== "改" && !entry.remark) {
-            entry.remark = extra;
-          }
+          if (!entry.remark) entry.remark = remarkText; /* 2026-11-28 保留原文 */
         } else {
           if (!entry.remark) entry.remark = remarkText;
         }
